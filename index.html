@@ -1,0 +1,854 @@
+```html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>한문 학습지 마스터 퀴즈</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-stone-50 dark:bg-slate-950 text-zinc-900 dark:text-slate-100 min-h-screen antialiased transition-colors">
+  <div id="app" class="max-w-3xl mx-auto px-4 py-6 sm:py-10">
+    <!-- 상단 헤더 -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-stone-200 dark:border-slate-800">
+      <div>
+        <span class="inline-block text-xs font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 mb-1.5">
+          한문 학습지 맞춤형 퀴즈
+        </span>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">한문 학습지 마스터 퀴즈</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          id="copyLinkBtn"
+          type="button"
+          class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-stone-100 dark:hover:bg-slate-800 transition cursor-pointer"
+        >
+          링크 복사
+        </button>
+        <button
+          id="themeToggleBtn"
+          type="button"
+          class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-stone-100 dark:hover:bg-slate-800 transition cursor-pointer"
+        >
+          다크 모드
+        </button>
+      </div>
+    </header>
+
+    <!-- 복사/안내 메시지 박스 -->
+    <div id="toastBox" class="hidden mb-5 px-4 py-3 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-900 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800 space-y-1.5">
+      <p id="toastMessage"></p>
+      <p id="toastLinkText" class="hidden text-xs break-all select-all font-mono px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-slate-900/80 border border-emerald-200 dark:border-emerald-800"></p>
+    </div>
+
+    <!-- 1. 난이도 선택 화면 -->
+    <section id="homeScreen" class="fade-in space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-stone-200 dark:border-slate-800 shadow-sm">
+        <h2 class="text-lg sm:text-xl font-bold mb-2">난이도를 선택하고 퀴즈를 시작하세요</h2>
+        <p class="text-sm text-zinc-600 dark:text-slate-400 leading-relaxed">
+          링크를 받은 사람 누구나 바로 풀 수 있습니다. 한 세션에서는 중복 없이 출제되며, 재도전할 때마다 문제와 선지가 섞입니다.
+          (畫蛇添足 = 蛇足, 知 = 識, 愚公移山 = 도끼를 갈아 바늘을 만든다, 伯牙絕絃 = 백아·종자기, 咸興差使 = 이성계·이방원, 三人成虎 = 세 사람이 호랑이를 이룬다, 三人行~ = 공자)
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- 쉬움: 15문제 -->
+        <button
+          type="button"
+          data-diff="easy"
+          class="diff-btn text-left p-5 rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500 hover:shadow-md transition cursor-pointer flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
+                쉬움 · 15문제
+              </span>
+            </div>
+            <h3 class="text-lg font-bold mb-1.5">쉬움</h3>
+            <p class="text-xs sm:text-sm text-zinc-600 dark:text-slate-400">
+              기본 한자와 성어 위주 문제에 심화 문제가 소량 섞인 입문 난이도입니다.
+            </p>
+          </div>
+          <span class="mt-4 inline-block text-sm font-semibold text-emerald-700 dark:text-emerald-400">15문제 시작 →</span>
+        </button>
+
+        <!-- 보통: 20문제 -->
+        <button
+          type="button"
+          data-diff="normal"
+          class="diff-btn text-left p-5 rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-amber-500 hover:shadow-md transition cursor-pointer flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
+                보통 · 20문제
+              </span>
+            </div>
+            <h3 class="text-lg font-bold mb-1.5">보통</h3>
+            <p class="text-xs sm:text-sm text-zinc-600 dark:text-slate-400">
+              어려운 심화 문제가 많이 포함된 실전 대비 난이도입니다.
+            </p>
+          </div>
+          <span class="mt-4 inline-block text-sm font-semibold text-amber-700 dark:text-amber-400">20문제 시작 →</span>
+        </button>
+
+        <!-- 어려움(추천): 30문제 -->
+        <button
+          type="button"
+          data-diff="hard"
+          class="diff-btn text-left p-5 rounded-2xl border-2 border-indigo-500 bg-white dark:bg-slate-900 hover:shadow-md transition cursor-pointer flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300">
+                어려움(추천) · 30문제
+              </span>
+            </div>
+            <h3 class="text-lg font-bold mb-1.5">어려움 (추천)</h3>
+            <p class="text-xs sm:text-sm text-zinc-600 dark:text-slate-400">
+              한자 옆 음·훈 독음을 숨기고 한자만으로 출제하는 최고 난이도입니다.
+            </p>
+          </div>
+          <span class="mt-4 inline-block text-sm font-semibold text-indigo-700 dark:text-indigo-400">30문제 시작 →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. 퀴즈 풀이 화면 -->
+    <section id="quizScreen" class="hidden fade-in space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 px-4 py-3 rounded-2xl border border-stone-200 dark:border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <span id="diffBadge" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300"></span>
+          <span id="progressText" class="text-sm font-semibold text-zinc-700 dark:text-slate-300"></span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="scoreText" class="text-sm font-bold text-emerald-700 dark:text-emerald-400"></span>
+          <button
+            id="quitQuizBtn"
+            type="button"
+            class="text-xs font-medium px-3 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 transition cursor-pointer"
+          >
+            난이도 선택
+          </button>
+        </div>
+      </div>
+
+      <div class="w-full h-2 bg-stone-200 dark:bg-slate-800 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%;"></div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-stone-200 dark:border-slate-800 shadow-sm space-y-5">
+        <div class="flex items-center gap-2">
+          <span id="qTag" class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-stone-100 text-stone-700 dark:bg-slate-800 dark:text-slate-300"></span>
+          <span id="qNumLabel" class="text-xs text-zinc-500 dark:text-slate-400"></span>
+        </div>
+
+        <h2 id="questionText" class="text-lg sm:text-xl font-bold leading-relaxed whitespace-pre-line"></h2>
+
+        <div id="optionsContainer" class="space-y-3"></div>
+
+        <div id="feedbackBox" class="hidden p-4 rounded-xl border text-sm space-y-1.5">
+          <p id="feedbackTitle" class="font-bold"></p>
+          <p id="feedbackExp" class="text-zinc-700 dark:text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button
+            id="nextBtn"
+            type="button"
+            disabled
+            class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white disabled:opacity-40 hover:bg-indigo-700 transition cursor-pointer disabled:cursor-not-allowed"
+          >
+            다음 문제 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 결과 및 오답노트 화면 -->
+    <section id="resultScreen" class="hidden fade-in space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-stone-200 dark:border-slate-800 shadow-sm text-center space-y-3">
+        <p id="resultDiffLabel" class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400"></p>
+        <h2 id="resultScoreTitle" class="text-2xl sm:text-3xl font-extrabold"></h2>
+        <p id="resultSummary" class="text-sm text-zinc-600 dark:text-slate-400"></p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-3">
+          <button
+            id="retrySameBtn"
+            type="button"
+            class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer"
+          >
+            같은 난이도 다시 풀기
+          </button>
+          <button
+            id="changeDiffBtn"
+            type="button"
+            class="px-5 py-2.5 rounded-xl text-sm font-semibold border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 transition cursor-pointer"
+          >
+            다른 난이도 선택
+          </button>
+        </div>
+      </div>
+
+      <div id="wrongReviewSection" class="hidden space-y-3">
+        <h3 class="text-base font-bold px-1">오답 노트</h3>
+        <div id="wrongList" class="space-y-3"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // 배열 셔플 유틸리티
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 어려움 모드에서 한자 옆 괄호 독음(예: (익힐 온)) 제거 함수
+    // 단, 보기 전체가 한자 1글자만 남지 않도록 안전하게 처리
+    function stripReadingForHard(text, isOption = false) {
+      if (typeof text !== 'string') return text;
+      const cleaned = text.replace(/\s*\([^)]*[가-힣]+[^)]*\)/g, '').trim();
+      if (isOption && cleaned.length <= 1 && text.includes('(')) {
+        return text;
+      }
+      return cleaned || text;
+    }
+
+    // 기본 문항 은행 구성
+    const QUESTION_BANK = [
+      {
+        tier: 'easy',
+        tag: '성어·속담',
+        question: '「愚公移山(우공이산)」과 같은 뜻으로 연결되는 속담은 무엇인가요?',
+        options: [
+          '도끼를 갈아 바늘을 만든다',
+          '소 잃고 외양간 고친다',
+          '가는 말이 고와야 오는 말이 곱다',
+          '등잔 밑이 어둡다'
+        ],
+        answer: '도끼를 갈아 바늘을 만든다',
+        explanation: '愚公移山은 끊임없이 노력하면 이루지 못할 일이 없다는 뜻으로, 속담 "도끼를 갈아 바늘을 만든다"와 같은 뜻입니다.'
+      },
+      {
+        tier: 'easy',
+        tag: '성어 뜻',
+        question: '「畫蛇添足(화사첨족)」과 같은 뜻으로 연결되는 표현은 무엇인가요?',
+        options: [
+          '蛇足(사족, 뱀의 다리)',
+          '知音(지음)',
+          '白眉(백미)',
+          '武陵桃源(무릉도원)'
+        ],
+        answer: '蛇足(사족, 뱀의 다리)',
+        explanation: '畫蛇添足과 蛇足(뱀의 다리)은 모두 쓸데없는 일을 덧붙여 도리어 잘못되게 함이라는 같은 뜻입니다.'
+      },
+      {
+        tier: 'easy',
+        tag: '한자 뜻',
+        question: '한시 「춘효」에서 "알다"라는 뜻으로 함께 쓰이는 한자 쌍은 무엇인가요?',
+        options: [
+          '知(알 지) - 識(알 식)',
+          '山(산 산) - 水(물 수)',
+          '春(봄 춘) - 秋(가을 추)',
+          '日(날 일) - 月(달 월)'
+        ],
+        answer: '知(알 지) - 識(알 식)',
+        explanation: '知(알 지)와 識(알 식)은 모두 "알다"라는 같은 뜻의 한자입니다.'
+      },
+      {
+        tier: 'easy',
+        tag: '고사 인물',
+        question: '「伯牙絕絃(백아절현)」과 관련된 두 인물은 누구인가요?',
+        options: [
+          '백아와 종자기',
+          '이성계와 이방원',
+          '공자와 맹자',
+          '유비와 관우'
+        ],
+        answer: '백아와 종자기',
+        explanation: '伯牙絕絃은 거문고 명수 백아가 자신의 소리를 알아주던 친구 종자기가 죽자 거문고 줄을 끊었다는 이야기입니다.'
+      },
+      {
+        tier: 'easy',
+        tag: '고사 인물',
+        question: '「咸興差使(함흥차사)」와 관련된 두 인물은 누구인가요?',
+        options: [
+          '이성계와 이방원',
+          '백아와 종자기',
+          '순임금과 우임금',
+          '주공과 소공'
+        ],
+        answer: '이성계와 이방원',
+        explanation: '咸興差使는 조선 태조 이성계와 태종 이방원의 이야기에서 유래한 말입니다.'
+      },
+      {
+        tier: 'easy',
+        tag: '성어 뜻',
+        question: '「三人成虎(삼인성호)」의 뜻으로 알맞은 것은 무엇인가요?',
+        options: [
+          '세 사람이 호랑이를 이룬다(근거 없는 말도 여럿이 하면 곧이듣게 됨)',
+          '혼자 힘으로는 어떤 일을 이루기 어려움',
+          '속세를 벗어난 이상향',
+          '어려운 관문을 통과해 크게 출세함'
+        ],
+        answer: '세 사람이 호랑이를 이룬다(근거 없는 말도 여럿이 하면 곧이듣게 됨)',
+        explanation: '三人成虎는 "세 사람이 호랑이를 이룬다"는 뜻으로, 여럿이 우기면 없는 사실도 사실처럼 믿게 됨을 이릅니다.'
+      },
+      {
+        tier: 'easy',
+        tag: '고전 구절',
+        question: '「三人行 必有我師焉(삼인행 필유아사언)」은 누구의 말씀인가요?',
+        options: [
+          '공자',
+          '소크라테스',
+          '세종대왕',
+          '이순신'
+        ],
+        answer: '공자',
+        explanation: '「三人行 必有我師焉」은 공자의 말씀으로, 여럿이 함께 가면 그중에 반드시 본받을 만한 스승이 있다는 뜻입니다.'
+      },
+      {
+        tier: 'easy',
+        tag: '부수 원리',
+        question: '栗, 桑, 楊, 桂, 梅, 檀 등의 한자가 공통으로 가진 부수 「木」이 나타내는 뜻의 원리는 무엇인가요?',
+        options: [
+          '나무와 관련된 뜻을 나타낸다',
+          '물과 관련된 뜻을 나타낸다',
+          '불과 관련된 뜻을 나타낸다',
+          '새와 관련된 뜻을 나타낸다'
+        ],
+        answer: '나무와 관련된 뜻을 나타낸다',
+        explanation: '부수 「木」은 나무나 목재 등 나무와 관련된 뜻을 나타냅니다.'
+      },
+      {
+        tier: 'easy',
+        tag: '부수 원리',
+        question: '岳, 峯, 岸, 崩 등의 한자에서 부수 「山」이 나타내는 원리는 무엇인가요?',
+        options: [
+          '산이나 지형과 관련된 뜻을 나타낸다',
+          '사람의 마음과 관련된 뜻을 나타낸다',
+          '말씀이나 언어와 관련된 뜻을 나타낸다',
+          '시간이나 계절과 관련된 뜻을 나타낸다'
+        ],
+        answer: '산이나 지형과 관련된 뜻을 나타낸다',
+        explanation: '부수 「山」은 산, 봉우리, 기슭, 무너짐 등 산과 관련된 뜻을 나타냅니다.'
+      },
+      {
+        tier: 'hard',
+        tag: '심화',
+        question: '다음 중 한자의 음과 훈 연결이 모두 바른 것은?',
+        options: [
+          '獨(홀로 독), 似(같을 사), 讀(읽을 독), 書(글 서)',
+          '獨(읽을 독), 似(글 서), 讀(홀로 독), 書(같을 사)',
+          '獨(벨 할), 似(차라리 녕), 讀(아득할 묘), 書(깃들일 서)',
+          '獨(울 제), 似(새벽 효), 讀(잘 면), 書(소리 성)'
+        ],
+        answer: '獨(홀로 독), 似(같을 사), 讀(읽을 독), 書(글 서)',
+        explanation: '獨(홀로 독), 似(같을 사), 讀(읽을 독), 書(글 서)가 바르게 짝지어졌습니다.'
+      }
+    ];
+
+    // 문항 풀 확장(중복 없는 대량 문항 생성)
+    (function expandQuestionBank() {
+      try {
+        const extraBank = [];
+
+        const idiomPairs = [
+          { idm: '溫故知新(온고지신)', meaning: '옛 것을 익혀서 새 것을 앎', exp: '溫(익힐 온), 故(옛 고), 知(알 지), 新(새 신)입니다.' },
+          { idm: '不恥下問(불치하문)', meaning: '아랫사람에게 묻는 것을 부끄러워하지 않음', exp: '不(아닐 불), 恥(부끄러울 치), 下(아래 하), 問(물을 문)입니다.' },
+          { idm: '伯牙絕絃(백아절현)', meaning: '속마음을 알아주는 참된 벗의 죽음을 슬퍼하며 거문고 줄을 끊음', exp: '백아와 종자기 이야기에서 유래한 성어입니다.' },
+          { idm: '知音(지음)', meaning: '자기의 속마음까지 알아주는 친구', exp: '伯牙絕絃과 연결되는 핵심 표현입니다.' },
+          { idm: '塞翁之馬(새옹지마)', meaning: '인생의 길흉화복을 예측하기 어려움', exp: '塞(변방 새), 翁(늙은이 옹), 之(어조사 지), 馬(말 마)입니다.' },
+          { idm: '愚公移山(우공이산)', meaning: '끊임없이 노력하면 반드시 이루어짐(도끼를 갈아 바늘을 만든다)', exp: '속담 "도끼를 갈아 바늘을 만든다"와 같은 뜻입니다.' },
+          { idm: '畫蛇添足(화사첨족)', meaning: '쓸데없는 일을 덧붙여 도리어 잘못되게 함', exp: '畫蛇添足은 蛇足(사족, 뱀의 다리)과 같은 뜻입니다.' },
+          { idm: '蛇足(사족)', meaning: '쓸데없이 덧붙여 도리어 해가 되는 일(뱀의 다리)', exp: '畫蛇添足과 같은 뜻입니다.' },
+          { idm: '桃園結義(도원결의)', meaning: '뜻이 맞는 사람끼리 생사를 같이할 것을 약속함', exp: '桃(복숭아 도), 園(동산 원), 結(맺을 결), 義(의리 의)입니다.' },
+          { idm: '咸興差使(함흥차사)', meaning: '심부름을 가서 오지 않거나 늦게 오는 사람', exp: '이성계와 이방원 이야기에서 유래했습니다.' },
+          { idm: '登龍門(등룡문)', meaning: '어려운 관문을 통과하여 크게 출세함', exp: '登(오를 등), 龍(용 룡), 門(문 문)입니다.' },
+          { idm: '守株待兔(수주대토)', meaning: '낡은 관습이나 요행만 바라며 발전이 없음', exp: '守(지킬 수), 株(그루터기 주), 待(기다릴 대), 兔(토끼 토)입니다.' },
+          { idm: '群鷄一鶴(군계일학)', meaning: '여럿 가운데 가장 뛰어난 사람', exp: '群(무리 군), 鷄(닭 계), 一(한 일), 鶴(학 학)입니다.' },
+          { idm: '白眉(백미)', meaning: '여럿 중에서 가장 뛰어난 사람이나 물건', exp: '白(흰 백), 眉(눈썹 미)입니다.' },
+          { idm: '烏飛梨落(오비이락)', meaning: '아무 관계도 없는 일이 우연히 동시에 일어나 남의 의심을 받음', exp: '烏(까마귀 오), 飛(날 비), 梨(배 리), 落(떨어질 락)입니다.' },
+          { idm: '孤掌難鳴(고장난명)', meaning: '혼자 힘으로는 어떤 일을 이루기 어려움', exp: '孤(외로울 고), 掌(손바닥 장), 難(어려울 난), 鳴(울 명)입니다.' },
+          { idm: '三人成虎(삼인성호)', meaning: '세 사람이 호랑이를 이룬다(근거 없는 말도 여럿이 하면 곧이듣게 됨)', exp: '三(석 삼), 人(사람 인), 成(이룰 성), 虎(범 호)입니다.' },
+          { idm: '武陵桃源(무릉도원)', meaning: '속세를 벗어난 이상향·별천지', exp: '武(무사 무), 陵(언덕 릉), 桃(복숭아 도), 源(근원 원)입니다.' },
+          { idm: '春來不似春(춘래불사춘)', meaning: '봄이 왔으나 봄 같지 않음', exp: '春(봄 춘), 來(올 래), 不(아닐 불), 似(같을 사), 春(봄 춘)입니다.' },
+          { idm: '三人行 必有我師焉', meaning: '세 사람이 길을 가면 반드시 나의 스승이 있음', exp: '공자의 말씀입니다.' }
+        ];
+
+        const meanings = idiomPairs.map((x) => x.meaning);
+
+        idiomPairs.forEach((item, idx) => {
+          const d1 = shuffleArray(meanings.filter((m) => m !== item.meaning)).slice(0, 3);
+          extraBank.push({
+            tier: idx % 2 === 0 ? 'easy' : 'hard',
+            tag: idx % 2 === 0 ? '성어 뜻' : '심화 성어',
+            question: `다음 성어·구절의 뜻으로 가장 알맞은 것은?\n\n「 ${item.idm} 」`,
+            options: shuffleArray([item.meaning, ...d1]),
+            answer: item.meaning,
+            explanation: item.exp
+          });
+
+          const d2 = shuffleArray(idiomPairs.filter((x) => x.idm !== item.idm).map((x) => x.idm)).slice(0, 3);
+          extraBank.push({
+            tier: 'hard',
+            tag: '심화 성어',
+            question: `다음 뜻에 해당하는 성어·구절을 고르세요.\n\n「 ${item.meaning} 」`,
+            options: shuffleArray([item.idm, ...d2]),
+            answer: item.idm,
+            explanation: `${item.idm} : ${item.exp}`
+          });
+        });
+
+        const kanjiItems = [
+          { h: '溫', y: '온', m: '익히다', tier: 'easy' },
+          { h: '故', y: '고', m: '옛 것', tier: 'easy' },
+          { h: '知', y: '지', m: '알다', tier: 'easy' },
+          { h: '新', y: '신', m: '새 것', tier: 'easy' },
+          { h: '恥', y: '치', m: '부끄럽다', tier: 'easy' },
+          { h: '問', y: '문', m: '묻다', tier: 'easy' },
+          { h: '絕', y: '절', m: '끊다', tier: 'easy' },
+          { h: '絃', y: '현', m: '거문고 줄', tier: 'easy' },
+          { h: '塞', y: '새', m: '변방', tier: 'easy' },
+          { h: '翁', y: '옹', m: '늙은이', tier: 'easy' },
+          { h: '愚', y: '우', m: '어리석다', tier: 'easy' },
+          { h: '移', y: '이', m: '옮기다', tier: 'easy' },
+          { h: '畫', y: '화', m: '그리다', tier: 'easy' },
+          { h: '蛇', y: '사', m: '뱀', tier: 'easy' },
+          { h: '添', y: '첨', m: '더하다', tier: 'easy' },
+          { h: '足', y: '족', m: '발', tier: 'easy' },
+          { h: '桃', y: '도', m: '복숭아', tier: 'easy' },
+          { h: '園', y: '원', m: '동산', tier: 'easy' },
+          { h: '結', y: '결', m: '맺다', tier: 'easy' },
+          { h: '義', y: '의', m: '의리', tier: 'easy' },
+          { h: '登', y: '등', m: '오르다', tier: 'easy' },
+          { h: '龍', y: '룡', m: '용', tier: 'easy' },
+          { h: '守', y: '수', m: '지키다', tier: 'easy' },
+          { h: '株', y: '주', m: '그루터기', tier: 'easy' },
+          { h: '待', y: '대', m: '기다리다', tier: 'easy' },
+          { h: '兔', y: '토', m: '토끼', tier: 'easy' },
+          { h: '群', y: '군', m: '무리', tier: 'easy' },
+          { h: '鷄', y: '계', m: '닭', tier: 'easy' },
+          { h: '鶴', y: '학', m: '학', tier: 'easy' },
+          { h: '白', y: '백', m: '흰', tier: 'easy' },
+          { h: '眉', y: '미', m: '눈썹', tier: 'easy' },
+          { h: '烏', y: '오', m: '까마귀', tier: 'easy' },
+          { h: '飛', y: '비', m: '날다', tier: 'easy' },
+          { h: '梨', y: '리', m: '배', tier: 'easy' },
+          { h: '落', y: '락', m: '떨어지다', tier: 'easy' },
+          { h: '孤', y: '고', m: '외롭다', tier: 'easy' },
+          { h: '掌', y: '장', m: '손바닥', tier: 'easy' },
+          { h: '鳴', y: '명', m: '울다', tier: 'easy' },
+          { h: '成', y: '성', m: '이루다', tier: 'easy' },
+          { h: '虎', y: '호', m: '범(호랑이)', tier: 'easy' },
+          { h: '似', y: '사', m: '같다', tier: 'easy' },
+          { h: '獨', y: '독', m: '홀로', tier: 'easy' },
+          { h: '島', y: '도', m: '섬', tier: 'easy' },
+          { h: '讓', y: '양', m: '사양하다', tier: 'hard' },
+          { h: '擇', y: '택', m: '가리다', tier: 'hard' },
+          { h: '細', y: '세', m: '가늘다', tier: 'hard' },
+          { h: '祿', y: '록', m: '복', tier: 'hard' },
+          { h: '啼', y: '제', m: '울다', tier: 'hard' },
+          { h: '曉', y: '효', m: '새벽', tier: 'hard' },
+          { h: '眠', y: '면', m: '자다', tier: 'hard' },
+          { h: '聲', y: '성', m: '소리', tier: 'hard' },
+          { h: '棲', y: '서', m: '깃들이다', tier: 'hard' },
+          { h: '杳', y: '묘', m: '아득하다', tier: 'hard' },
+          { h: '割', y: '할', m: '베다', tier: 'hard' },
+          { h: '寧', y: '녕', m: '차라리', tier: 'hard' },
+          { h: '辭', y: '사', m: '말씀', tier: 'hard' },
+          { h: '煩', y: '번', m: '번거롭다', tier: 'hard' },
+          { h: '荒', y: '황', m: '거칠다', tier: 'hard' },
+          { h: '痛', y: '통', m: '아프다', tier: 'hard' },
+          { h: '縣', y: '현', m: '고을', tier: 'hard' },
+          { h: '遠', y: '원', m: '멀다', tier: 'hard' },
+          { h: '望', y: '망', m: '바라보다', tier: 'hard' },
+          { h: '善', y: '선', m: '착하다', tier: 'hard' },
+          { h: '改', y: '개', m: '고치다', tier: 'hard' },
+          { h: '從', y: '종', m: '따르다', tier: 'hard' },
+          { h: '碧', y: '벽', m: '푸르다', tier: 'hard' },
+          { h: '笑', y: '소', m: '웃다', tier: 'hard' },
+          { h: '答', y: '답', m: '대답하다', tier: 'hard' },
+          { h: '流', y: '류', m: '흐르다', tier: 'hard' },
+          { h: '草', y: '초', m: '풀', tier: 'hard' },
+          { h: '深', y: '심', m: '깊다', tier: 'hard' },
+          { h: '丈', y: '장', m: '어른', tier: 'hard' },
+          { h: '海', y: '해', m: '바다', tier: 'hard' },
+          { h: '河', y: '하', m: '물', tier: 'hard' },
+          { h: '識', y: '식', m: '알다', tier: 'hard' }
+        ];
+
+        const kMeanings = kanjiItems.map((k) => k.m);
+
+        kanjiItems.forEach((k, idx) => {
+          const dMean = shuffleArray(kMeanings.filter((m) => m !== k.m)).slice(0, 3);
+          extraBank.push({
+            tier: k.tier,
+            tag: k.tier === 'easy' ? '한자 훈' : '심화 한자',
+            question: `다음 한자 「 ${k.h} 」의 뜻(훈)으로 알맞은 것은?`,
+            options: shuffleArray([k.m, ...dMean]),
+            answer: k.m,
+            explanation: `「 ${k.h} 」는 "${k.m} ${k.y}"입니다.`
+          });
+
+          const dHanzi = shuffleArray(kanjiItems.filter((x) => x.h !== k.h).map((x) => x.h)).slice(0, 3);
+          extraBank.push({
+            tier: idx % 2 === 0 ? 'hard' : k.tier,
+            tag: idx % 2 === 0 ? '심화 한자' : '한자 찾기',
+            question: `뜻이 "${k.m}"인 한자는 무엇인가요?`,
+            options: shuffleArray([k.h, ...dHanzi]),
+            answer: k.h,
+            explanation: `정답은 「 ${k.h} 」(${k.m} ${k.y})입니다.`
+          });
+        });
+
+        QUESTION_BANK.push(...extraBank);
+      } catch (err) {
+        // 오류 발생 시 기본 문항 유지
+      }
+    })();
+
+    // 난이도별 문제 출제 수: 쉬움 15, 보통 20, 어려움(추천) 30
+    function buildQuestions(difficulty) {
+      const targetCount = difficulty === 'easy' ? 15 : difficulty === 'normal' ? 20 : 30;
+      const easyPool = shuffleArray(QUESTION_BANK.filter((q) => q.tier === 'easy'));
+      const hardPool = shuffleArray(QUESTION_BANK.filter((q) => q.tier === 'hard'));
+
+      let selected = [];
+      if (difficulty === 'easy') {
+        const hardCount = Math.min(3, hardPool.length);
+        selected = [...hardPool.slice(0, hardCount), ...easyPool.slice(0, targetCount - hardCount)];
+      } else if (difficulty === 'normal') {
+        const hardCount = Math.min(12, hardPool.length);
+        selected = [...hardPool.slice(0, hardCount), ...easyPool.slice(0, targetCount - hardCount)];
+      } else {
+        selected = [...hardPool.slice(0, targetCount), ...easyPool.slice(0, Math.max(0, targetCount - hardPool.length))];
+      }
+
+      const uniqueSelected = [];
+      const seen = new Set();
+      for (const q of shuffleArray(selected)) {
+        if (!seen.has(q.question)) {
+          seen.add(q.question);
+          uniqueSelected.push(q);
+        }
+        if (uniqueSelected.length === targetCount) break;
+      }
+
+      return uniqueSelected.map((q) => {
+        const questionText = difficulty === 'hard' ? stripReadingForHard(q.question, false) : q.question;
+        const rawOptions = shuffleArray(q.options);
+        const options = difficulty === 'hard'
+          ? rawOptions.map((opt) => stripReadingForHard(opt, true))
+          : rawOptions;
+        const answer = difficulty === 'hard' ? stripReadingForHard(q.answer, true) : q.answer;
+        return {
+          ...q,
+          question: questionText,
+          options,
+          answer
+        };
+      });
+    }
+
+    // 앱 상태
+    const state = {
+      difficulty: 'hard',
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      wrongItems: [],
+      answered: false
+    };
+
+    // DOM 참조
+    const homeScreen = document.getElementById('homeScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const toastBox = document.getElementById('toastBox');
+    const toastMessage = document.getElementById('toastMessage');
+    const toastLinkText = document.getElementById('toastLinkText');
+
+    function showToast(msg, linkUrl = '') {
+      toastMessage.textContent = msg;
+      if (linkUrl) {
+        toastLinkText.textContent = linkUrl;
+        toastLinkText.classList.remove('hidden');
+      } else {
+        toastLinkText.textContent = '';
+        toastLinkText.classList.add('hidden');
+      }
+      toastBox.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toastBox.classList.add('hidden');
+      }, 4500);
+    }
+
+    function getShareableUrl() {
+      try {
+        const href = window.location.href || '';
+        if (href.startsWith('http://') || href.startsWith('https://')) {
+          return href;
+        }
+        return '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    // 이벤트 연결
+    document.querySelectorAll('.diff-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const diff = btn.getAttribute('data-diff');
+        startQuiz(diff);
+      });
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (!state.answered) return;
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex += 1;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    document.getElementById('quitQuizBtn').addEventListener('click', () => {
+      quizScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      homeScreen.classList.remove('hidden');
+    });
+
+    document.getElementById('retrySameBtn').addEventListener('click', () => {
+      startQuiz(state.difficulty);
+    });
+
+    document.getElementById('changeDiffBtn').addEventListener('click', () => {
+      resultScreen.classList.add('hidden');
+      homeScreen.classList.remove('hidden');
+    });
+
+    document.getElementById('copyLinkBtn').addEventListener('click', () => {
+      const shareUrl = getShareableUrl();
+      if (!shareUrl) {
+        showToast(
+          '현재 미리보기 환경에는 외부 공유용 웹 주소(URL)가 없어요. 배포된 웹 주소나 브라우저 주소창의 링크를 직접 복사해 주세요.'
+        );
+        return;
+      }
+
+      let copied = false;
+      try {
+        const tempInput = document.createElement('input');
+        tempInput.value = shareUrl;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.focus();
+        tempInput.select();
+        copied = Boolean(document.execCommand('copy'));
+        document.body.removeChild(tempInput);
+      } catch (e) {
+        copied = false;
+      }
+
+      if (copied) {
+        showToast('링크가 복사되었어요! 친구들에게 붙여넣기해서 공유해 보세요.', shareUrl);
+      } else {
+        showToast('자동 복사가 제한된 환경이에요. 아래 주소를 길게 눌러 복사해 주세요.', shareUrl);
+      }
+    });
+
+    const themeBtn = document.getElementById('themeToggleBtn');
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      themeBtn.textContent = isDark ? '라이트 모드' : '다크 모드';
+    });
+
+    // 난이도 라벨 반환
+    function getDifficultyLabel(diff) {
+      if (diff === 'easy') return '쉬움 (15문제)';
+      if (diff === 'normal') return '보통 (20문제)';
+      return '어려움·추천 (30문제)';
+    }
+
+    // 퀴즈 시작 처리
+    function startQuiz(diff) {
+      state.difficulty = diff || 'hard';
+      state.questions = buildQuestions(state.difficulty);
+      state.currentIndex = 0;
+      state.score = 0;
+      state.wrongItems = [];
+      state.answered = false;
+
+      homeScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      quizScreen.classList.remove('hidden');
+
+      document.getElementById('diffBadge').textContent = getDifficultyLabel(state.difficulty);
+      renderQuestion();
+    }
+
+    // 현재 문제 렌더링
+    function renderQuestion() {
+      const total = state.questions.length;
+      const q = state.questions[state.currentIndex];
+      state.answered = false;
+
+      document.getElementById('progressText').textContent = `${state.currentIndex + 1} / ${total} 문제`;
+      document.getElementById('scoreText').textContent = `점수: ${state.score}점`;
+      document.getElementById('progressBar').style.width = `${((state.currentIndex + 1) / total) * 100}%`;
+      document.getElementById('qTag').textContent = q.tag || '한문 퀴즈';
+      document.getElementById('qNumLabel').textContent = `문제 ${state.currentIndex + 1}`;
+      document.getElementById('questionText').textContent = q.question;
+
+      const feedbackBox = document.getElementById('feedbackBox');
+      feedbackBox.classList.add('hidden');
+      feedbackBox.className = 'hidden p-4 rounded-xl border text-sm space-y-1.5';
+
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.disabled = true;
+      nextBtn.textContent = state.currentIndex === total - 1 ? '결과 보기 →' : '다음 문제 →';
+
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'w-full text-left px-4 py-3.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50/60 dark:bg-slate-800/60 hover:bg-indigo-50/70 dark:hover:bg-slate-800 hover:border-indigo-400 transition text-sm sm:text-base font-medium flex items-start gap-3 cursor-pointer';
+
+        const numBadge = document.createElement('span');
+        numBadge.className =
+          'inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-600 shrink-0 mt-0.5';
+        numBadge.textContent = String(idx + 1);
+
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = optText;
+
+        btn.appendChild(numBadge);
+        btn.appendChild(labelSpan);
+
+        btn.addEventListener('click', () => handleSelectOption(optText, btn));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    // 선택지 클릭 및 채점 처리
+    function handleSelectOption(selectedOpt, clickedBtn) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const q = state.questions[state.currentIndex];
+      const isCorrect = selectedOpt === q.answer;
+      const allBtns = document.querySelectorAll('#optionsContainer button');
+
+      allBtns.forEach((b) => {
+        b.disabled = true;
+        b.classList.remove('cursor-pointer', 'hover:bg-indigo-50/70', 'hover:border-indigo-400');
+        const btnText = b.querySelector('span:last-child')?.textContent || '';
+        if (btnText === q.answer) {
+          b.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/50', 'text-emerald-950', 'dark:text-emerald-200');
+        } else if (b === clickedBtn && !isCorrect) {
+          b.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-950/50', 'text-rose-950', 'dark:text-rose-200');
+        }
+      });
+
+      const feedbackBox = document.getElementById('feedbackBox');
+      const feedbackTitle = document.getElementById('feedbackTitle');
+      const feedbackExp = document.getElementById('feedbackExp');
+      feedbackBox.classList.remove('hidden');
+
+      if (isCorrect) {
+        state.score += 1;
+        feedbackBox.classList.add('bg-emerald-50/80', 'border-emerald-300', 'dark:bg-emerald-950/40', 'dark:border-emerald-800');
+        feedbackTitle.className = 'font-bold text-emerald-800 dark:text-emerald-300';
+        feedbackTitle.textContent = '정답입니다!';
+      } else {
+        feedbackBox.classList.add('bg-rose-50/80', 'border-rose-300', 'dark:bg-rose-950/40', 'dark:border-rose-800');
+        feedbackTitle.className = 'font-bold text-rose-800 dark:text-rose-300';
+        feedbackTitle.textContent = `오답입니다. (정답: ${q.answer})`;
+        state.wrongItems.push({
+          question: q.question,
+          userAnswer: selectedOpt,
+          answer: q.answer,
+          explanation: q.explanation
+        });
+      }
+
+      feedbackExp.textContent = q.explanation || '';
+      document.getElementById('scoreText').textContent = `점수: ${state.score}점`;
+      document.getElementById('nextBtn').disabled = false;
+    }
+
+    // 결과 화면 및 오답노트 표시
+    function showResult() {
+      quizScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+
+      const total = state.questions.length;
+      const rate = total > 0 ? Math.round((state.score / total) * 100) : 0;
+
+      document.getElementById('resultDiffLabel').textContent = getDifficultyLabel(state.difficulty);
+      document.getElementById('resultScoreTitle').textContent = `${state.score} / ${total}점 (${rate}%)`;
+      document.getElementById('resultSummary').textContent =
+        rate >= 80
+          ? '훌륭해요! 학습지 핵심 내용을 아주 탄탄하게 익혔습니다.'
+          : '오답노트를 확인하고 다시 도전해 보면 금방 만점에 가까워질 거예요!';
+
+      const wrongSection = document.getElementById('wrongReviewSection');
+      const wrongList = document.getElementById('wrongList');
+      wrongList.innerHTML = '';
+
+      if (state.wrongItems.length > 0) {
+        wrongSection.classList.remove('hidden');
+        state.wrongItems.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'bg-white dark:bg-slate-900 rounded-2xl p-4 border border-stone-200 dark:border-slate-800 space-y-1.5 text-sm';
+          card.innerHTML = `
+            <p class="font-bold text-zinc-900 dark:text-slate-100">${idx + 1}. ${item.question}</p>
+            <p class="text-rose-600 dark:text-rose-400">내 답: ${item.userAnswer}</p>
+            <p class="text-emerald-700 dark:text-emerald-400 font-semibold">정답: ${item.answer}</p>
+            <p class="text-zinc-600 dark:text-slate-400 text-xs leading-relaxed">${item.explanation}</p>
+          `;
+          wrongList.appendChild(card);
+        });
+      } else {
+        wrongSection.classList.add('hidden');
+      }
+    }
+  </script>
+</body>
+</html>
+
+```
